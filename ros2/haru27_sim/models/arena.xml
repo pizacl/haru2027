@@ -1,0 +1,5 @@
+<mujoco model="haru2027_drive_test">
+  <!-- CMake installs the unmodified submodule scene next to this file. -->
+  <include file="scene.xml"/>
+  <include file="robot.xml"/>
+</mujoco>

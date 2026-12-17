@@ -1,0 +1,12 @@
+*
+!ros2/
+!ros2/**
+!docker/
+!docker/entrypoint.sh
+!external/
+!external/robocon_field/
+!external/robocon_field/haru/
+!external/robocon_field/haru/2027_operation_of_handling/
+!external/robocon_field/haru/2027_operation_of_handling/scene.xml
+**/__pycache__
+**/*.pyc

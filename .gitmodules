@@ -1,0 +1,3 @@
+[submodule "external/robocon_field"]
+	path = external/robocon_field
+	url = https://github.com/pizacl/robocon_field.git

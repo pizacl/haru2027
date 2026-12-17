@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+
+# colcon and simulation output
+/build/
+/install/
+/log/
+/runs/
+
+# Local design notes and experiment results
+/docs/

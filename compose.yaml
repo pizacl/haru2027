@@ -1,0 +1,108 @@
+services:
+  webgui:
+    image: haru2027:jazzy
+    build: .
+    profiles: ["webgui"]
+    init: true
+    ports:
+      - "127.0.0.1:${HARU_WEB_PORT:-8765}:8765"
+    environment:
+      ROS_AUTOMATIC_DISCOVERY_RANGE: "OFF"
+      HARU_LIDAR_MASK_DEG: "${HARU_LIDAR_MASK_DEG:-0}"
+      HARU_OPPONENT_CSV: "${HARU_OPPONENT_CSV:-}"
+      HARU_SENSOR_SEED: "${HARU_SENSOR_SEED:-27}"
+      HARU_PROFILE: "${HARU_PROFILE:-race}"
+    command: ["ros2", "launch", "haru27_webgui", "webgui.launch.xml", "host:=0.0.0.0"]
+  sim:
+    image: haru2027:jazzy
+    build: .
+    init: true
+    command: ["ros2", "launch", "haru27_sim", "drive.launch.xml"]
+  match:
+    image: haru2027:jazzy
+    build: .
+    profiles: ["match"]
+    init: true
+    volumes:
+      - ./runs:/ws/runs
+    command:
+      - bash
+      - -ec
+      - |
+        out=/ws/runs
+        if [ "$${HARU_AUDIT:-1}" = 0 ]; then out=/ws/runs/sensor-only; fi
+        mkdir -p "$$out"
+        cp "$(ros2 pkg prefix --share haru27_sim)/models/match.xml" "$$out/match.xml"
+        exec ros2 run haru27_sim run_match "$$out/match.xml" \
+          "$(ros2 pkg prefix --share haru27_bt)/trees/deliver_front.xml" "$$out"
+  benchmark:
+    image: haru2027:jazzy
+    build: .
+    profiles: ["test"]
+    init: true
+    volumes:
+      - ./tools:/tools:ro
+      - ./runs:/ws/runs
+    command:
+      - bash
+      - -ec
+      - |
+        python3 /tools/benchmark_limits.py \
+          "$(ros2 pkg prefix haru27_sim)/lib/haru27_sim/run_match" \
+          "$(ros2 pkg prefix --share haru27_sim)/models/match.xml" \
+          "$(ros2 pkg prefix --share haru27_bt)/trees/deliver_front.xml" \
+          --voltage 20 22.2 25.2 --current 15 20 25 30 40 60 --csv /ws/runs/power.csv
+        exec python3 /tools/benchmark_limits.py \
+          "$(ros2 pkg prefix haru27_sim)/lib/haru27_sim/run_match" \
+          "$(ros2 pkg prefix --share haru27_sim)/models/match.xml" \
+          "$(ros2 pkg prefix --share haru27_bt)/trees/deliver_front.xml" \
+          --lanes all --csv /ws/runs/lanes.csv
+  sensitivity:
+    image: haru2027:jazzy
+    build: .
+    profiles: ["test"]
+    init: true
+    volumes:
+      - ./tools:/tools:ro
+    command:
+      - bash
+      - -ec
+      - |
+        exec python3 /tools/sensitivity.py \
+          "$(ros2 pkg prefix haru27_sim)/lib/haru27_sim/run_match" \
+          "$(ros2 pkg prefix --share haru27_sim)/models/match.xml" \
+          "$(ros2 pkg prefix --share haru27_bt)/trees/deliver_front.xml"
+  robustness:
+    image: haru2027:jazzy
+    build: .
+    profiles: ["test"]
+    init: true
+    volumes:
+      - ./tools:/tools:ro
+      - ./runs:/ws/runs
+    command:
+      - bash
+      - -ec
+      - |
+        exec python3 -B /tools/robustness.py \
+          "$(ros2 pkg prefix haru27_sim)/lib/haru27_sim/run_match" \
+          "$(ros2 pkg prefix --share haru27_sim)/models/match.xml" \
+          "$(ros2 pkg prefix --share haru27_bt)/trees/deliver_front.xml" \
+          --paired --trials "${HARU_TRIALS:-20}" --seed "${HARU_SEED:-101}" \
+          --severity "${HARU_SEVERITY:-1}" --csv /ws/runs/robustness.csv
+  test:
+    image: haru2027:jazzy
+    build: .
+    profiles: ["test"]
+    init: true
+    environment:
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    command:
+      - bash
+      - -ec
+      - |
+        colcon test --base-paths ros2 --return-code-on-test-failure --event-handlers console_direct+ || {
+          colcon test-result --verbose
+          exit 1
+        }
+        colcon test-result --verbose

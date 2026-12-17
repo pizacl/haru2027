@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="630" viewBox="0 0 1100 630" role="img" aria-labelledby="title desc" lang="ja">
+  <title id="title">haru2027 の競技シミュレーション</title>
+  <desc id="desc">左のMatchと行動ツリーが走行と機構を指令し、右のMuJoCoが物理状態を更新する。センサーから推定した姿勢と作業状態が制御に戻る。独立審判は物理状態を読み取って採点する。</desc>
+  <defs>
+    <style>
+      text { font-family: "DejaVu Sans","Noto Sans JP","Hiragino Sans","Yu Gothic","IPAexGothic",sans-serif; fill:#152f46 }
+      .heading { font-size:27px; font-weight:700 }
+      .label { font-size:18px; font-weight:700 }
+      .title { font-size:22px; font-weight:700 }
+      .body { font-size:18px; fill:#324c61 }
+      .mono { font-family:"DejaVu Sans Mono",monospace; font-size:17px }
+      .blue { fill:#2253a2 }
+      .green { fill:#056857 }
+      .amber { fill:#8b4f11 }
+      .white { fill:#fff }
+      .pale { fill:#d6e3ef }
+      .caption { font-size:16px; letter-spacing:1px; font-weight:700 }
+      .command { fill:#eef4ff; stroke:#b2caf2 }
+      .sensor { fill:#e8f8f4; stroke:#a6d8c8 }
+      .out, .in, .audit { fill:none; stroke-width:3; stroke-linecap:round }
+      .out { stroke:#3268bd; marker-end:url(#right) }
+      .in { stroke:#0a8874; marker-end:url(#left) }
+      .audit { stroke:#aa6721; stroke-dasharray:6 6; marker-end:url(#down) }
+    </style>
+    <marker id="right" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path fill="#3268bd" d="M0 0 6 3 0 6Z"/></marker>
+    <marker id="left" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path fill="#0a8874" d="M0 0 6 3 0 6Z"/></marker>
+    <marker id="down" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path fill="#aa6721" d="M0 0 6 3 0 6Z"/></marker>
+  </defs>
+  <rect width="1100" height="630" rx="20" fill="#f9fbfe"/>
+  <text x="30" y="51" class="heading">競技シミュレーション</text>
+  <path d="M606 42h38" class="out"/>
+  <text x="657" y="49" class="label blue">指令</text>
+  <path d="M778 42h-38" class="in"/>
+  <text x="792" y="49" class="label green">観測・推定</text>
+  <path d="M924 42h38" class="audit"/>
+  <text x="979" y="49" class="label amber">採点専用</text>
+
+  <!-- Match issues goals and evaluates the observations on each step. -->
+  <rect x="30" y="84" width="242" height="406" rx="16" fill="#132e46"/>
+  <text x="52" y="122" class="caption pale">競技の進行</text>
+  <text x="52" y="167" class="heading white">Match</text>
+  <g>
+    <text x="52" y="204" class="body pale">球の回収とキャンプ投入</text>
+    <text x="52" y="234" class="body pale">レーン選択と経路の指定</text>
+  </g>
+  <path d="M52 266h198" stroke="#486178"/>
+  <text x="52" y="309" class="title white">DeliverFront</text>
+  <text x="52" y="342" class="body pale">かご1本分の行動ツリー</text>
+  <text x="52" y="390" class="body white">把持・離床・搬送</text>
+  <text x="52" y="420" class="body white">投下・収納確認</text>
+  <text x="52" y="450" class="body white">接地・解放・退避</text>
+
+  <!-- Commands move right. The lower two rows return estimates to Match. -->
+  <rect x="342" y="84" width="416" height="91" rx="12" class="command"/>
+  <text x="364" y="120" class="title blue">軌道生成・MPC・独ステ</text>
+  <text x="364" y="152" class="body">目標姿勢から4輪の舵角と駆動速度を計算</text>
+  <rect x="342" y="189" width="416" height="91" rx="12" class="command"/>
+  <text x="364" y="225" class="title blue">機構制御</text>
+  <text x="364" y="257" class="body">球用とかご用の伸縮・昇降・空圧爪を操作</text>
+  <path d="M282 129h49" class="out"/>
+  <path d="M769 129h49" class="out"/>
+  <path d="M282 234h49" class="out"/>
+  <path d="M769 234h49" class="out"/>
+
+  <rect x="342" y="294" width="416" height="91" rx="12" class="sensor"/>
+  <text x="364" y="330" class="title green">自己位置推定</text>
+  <text x="735" y="330" class="mono green" text-anchor="end">iEKF</text>
+  <text x="364" y="362" class="body">車輪・IMU・LiDARから姿勢と速度を推定</text>
+  <rect x="342" y="399" width="416" height="91" rx="12" class="sensor"/>
+  <text x="364" y="435" class="title green">対象認識・作業判定</text>
+  <text x="364" y="467" class="body">画像・深度・爪の荷重と開度で進行を判定</text>
+  <path d="M818 339h-49" class="in"/>
+  <path d="M331 339h-49" class="in"/>
+  <path d="M818 444h-49" class="in"/>
+  <path d="M331 444h-49" class="in"/>
+
+  <!-- The physics engine is the only source of the scoring data. -->
+  <rect x="828" y="84" width="242" height="406" rx="16" fill="#e6edf5" stroke="#c4d2df"/>
+  <text x="850" y="122" class="caption">物理シミュレーション</text>
+  <text x="850" y="167" class="heading">MuJoCo</text>
+  <text x="850" y="204" class="body">機体・球・かご・競技場</text>
+  <text x="850" y="234" class="body">2 ms ごとに状態を更新</text>
+  <path d="M850 266h198" stroke="#b6c7d7"/>
+  <text x="850" y="309" class="title">模擬センサー</text>
+  <text x="850" y="352" class="body">エンコーダ・IMU</text>
+  <text x="850" y="382" class="body">2D LiDAR</text>
+  <text x="850" y="412" class="body">前方と手元の RGB-D</text>
+  <text x="850" y="442" class="body">左右の爪の荷重</text>
+
+  <path d="M949 497v27" class="audit"/>
+  <rect x="30" y="534" width="1040" height="70" rx="12" fill="#fff4e2" stroke="#edcf9c"/>
+  <text x="52" y="577" class="title amber">独立審判</text>
+  <text x="165" y="576" class="mono amber">MatchAudit</text>
+  <path d="M302 551v36" stroke="#ddb77b"/>
+  <text x="328" y="576" class="body amber">物体の姿勢と接触から成立時刻と違反を記録。採点結果は制御に戻さない。</text>
+</svg>

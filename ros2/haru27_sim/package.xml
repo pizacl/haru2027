@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>haru27_sim</name>
+  <version>0.1.0</version>
+  <description>Headless MuJoCo field and swerve drive for ROS 2 integration tests.</description>
+  <maintainer email="pizacl@users.noreply.github.com">pizacl</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>ament_index_cpp</depend>
+  <depend>behaviortree_cpp</depend>
+  <build_depend>python3</build_depend>
+  <depend>geometry_msgs</depend>
+  <depend>haru27_bt</depend>
+  <depend>haru27_hardware</depend>
+  <depend>haru27_navigation</depend>
+  <depend>haru27_perception</depend>
+  <depend>nav_msgs</depend>
+  <depend>rclcpp</depend>
+  <depend>rosgraph_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_srvs</depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>launch_xml</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
+  <test_depend>launch_testing</test_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+  <test_depend>python3-pytest</test_depend>
+  <test_depend>rclpy</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

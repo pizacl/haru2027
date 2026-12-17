@@ -1,0 +1,9 @@
+<launch>
+  <!-- Operator PC only. The robot runs the separate CAN/serial bridge. -->
+  <arg name="serial_device" description="Absolute path to the operator-side 4-byte packet modem"/>
+  <arg name="port" default="8765"/>
+  <node pkg="haru27_webgui" exec="web_node" output="screen">
+    <param name="serial_device" value="$(var serial_device)" type="str"/>
+    <param name="port" value="$(var port)" type="int"/>
+  </node>
+</launch>

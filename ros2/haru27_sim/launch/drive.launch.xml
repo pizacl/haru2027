@@ -1,0 +1,15 @@
+<launch>
+  <arg name="odometry_source" default="iekf" description="iekf, swerve or ground_truth"/>
+  <arg name="publish_ground_truth" default="false"/>
+  <arg name="sensor_seed" default="27"/>
+  <arg name="lidar_mask_deg" default="0.0"/>
+  <arg name="lidar_bias_mm" default="0.0"/>
+  <node pkg="haru27_sim" exec="sim_node" output="screen">
+    <param name="odometry_source" value="$(var odometry_source)"/>
+    <param name="publish_ground_truth" value="$(var publish_ground_truth)"/>
+    <param name="sensor_seed" value="$(var sensor_seed)"/>
+    <param name="lidar_mask_deg" value="$(var lidar_mask_deg)" type="float"/>
+    <param name="lidar_bias_mm" value="$(var lidar_bias_mm)" type="float"/>
+  </node>
+  <node pkg="haru27_navigation" exec="motion_node" output="screen"/>
+</launch>

@@ -1,0 +1,78 @@
+<mujoco model="haru27_gripper">
+  <!-- この body は base_link の子。寸法は m、各スライドの原点は格納・下降・開放。 -->
+  <body name="gripper_frame">
+    <!-- 20 mm 角の固定レールと支柱。各段の質量にはモータ、軸受、締結部を含む。 -->
+    <geom type="box" pos="0 0.235 0.075" size="0.27 0.010 0.010" mass="0.18"/>
+    <geom type="box" pos="0 -0.235 0.075" size="0.27 0.010 0.010" mass="0.18"/>
+    <geom type="box" pos="0.21 0.235 0.027" size="0.010 0.010 0.038" mass="0.02"/>
+    <geom type="box" pos="-0.21 0.235 0.027" size="0.010 0.010 0.038" mass="0.02"/>
+    <geom type="box" pos="0.21 -0.235 0.027" size="0.010 0.010 0.038" mass="0.02"/>
+    <geom type="box" pos="-0.21 -0.235 0.027" size="0.010 0.010 0.038" mass="0.02"/>
+    <body name="gripper_carriage">
+      <joint name="gripper_reach" type="slide" axis="1 0 0" range="0 0.300" damping="50"/>
+      <geom type="box" pos="0.03 0.235 0.095" size="0.22 0.010 0.010" mass="0.16"/>
+      <geom type="box" pos="0.03 -0.235 0.095" size="0.22 0.010 0.010" mass="0.16"/>
+      <geom type="box" pos="-0.18 0 0.095" size="0.010 0.225 0.010" mass="0.10"/>
+      <geom type="box" pos="0.23 0.235 0.155" size="0.0075 0.0075 0.050" mass="0.05"/>
+      <geom type="box" pos="0.23 -0.235 0.155" size="0.0075 0.0075 0.050" mass="0.05"/>
+      <body name="gripper_elevator">
+        <joint name="gripper_lift" type="slide" axis="0 0 1" range="0 0.035" damping="160"/>
+        <geom type="box" pos="0.23 0.215 0.150" size="0.03 0.025 0.01" mass="0.20"/>
+        <geom type="box" pos="0.23 -0.215 0.150" size="0.03 0.025 0.01" mass="0.20"/>
+        <!-- 10 mm 角の腕。各側の樹脂爪を前後22.5度に振り、かごの揺れを抑える。
+             爪上面は原点で床上336.5 mm、上縁下面との隙間は上流3.5 mm、図面推定版1.5 mm。 -->
+        <body name="gripper_left_jaw">
+          <joint name="gripper_left" type="slide" axis="0 -1 0" range="0 0.050"
+                 damping="50" frictionloss="0.65" solreflimit="0.004 1" solimplimit="0.99 0.999 0.001"/>
+          <geom type="box" pos="0.205 0.229 0.150" size="0.005 0.039 0.005" mass="0.08"/>
+          <geom name="gripper_left_pad" type="box" pos="0.23 0.188 0.150" size="0.061 0.005 0.005"
+                mass="0.04" rgba="0.08 0.12 0.15 1"/>
+          <geom name="gripper_left_lip_front" type="box" pos="0.2835 0.175 0.1565"
+                quat="0.9807852804 0 0 -0.195090322" size="0.015 0.006 0.020"
+                mass="0.05" friction="1.1 0.005 0.0001" priority="1" solref="0.010 1"
+                solimp="0.93 0.985 0.001" rgba="0.98 0.53 0.12 1"/>
+          <geom name="gripper_left_lip_rear" type="box" pos="0.1765 0.175 0.1565"
+                quat="0.9807852804 0 0 0.195090322" size="0.015 0.006 0.020"
+                mass="0.05" friction="1.1 0.005 0.0001" priority="1" solref="0.010 1"
+                solimp="0.93 0.985 0.001" rgba="0.98 0.53 0.12 1"/>
+        </body>
+        <body name="gripper_right_jaw">
+          <joint name="gripper_right" type="slide" axis="0 1 0" range="0 0.050"
+                 damping="50" frictionloss="0.65" solreflimit="0.004 1" solimplimit="0.99 0.999 0.001"/>
+          <geom type="box" pos="0.205 -0.229 0.150" size="0.005 0.039 0.005" mass="0.08"/>
+          <geom name="gripper_right_pad" type="box" pos="0.23 -0.188 0.150" size="0.061 0.005 0.005"
+                mass="0.04" rgba="0.08 0.12 0.15 1"/>
+          <geom name="gripper_right_lip_front" type="box" pos="0.2835 -0.175 0.1565"
+                quat="0.9807852804 0 0 0.195090322" size="0.015 0.006 0.020"
+                mass="0.05" friction="1.1 0.005 0.0001" priority="1" solref="0.010 1"
+                solimp="0.93 0.985 0.001" rgba="0.98 0.53 0.12 1"/>
+          <geom name="gripper_right_lip_rear" type="box" pos="0.1765 -0.175 0.1565"
+                quat="0.9807852804 0 0 -0.195090322" size="0.015 0.006 0.020"
+                mass="0.05" friction="1.1 0.005 0.0001" priority="1" solref="0.010 1"
+                solimp="0.93 0.985 0.001" rgba="0.98 0.53 0.12 1"/>
+        </body>
+      </body>
+    </body>
+  </body>
+
+  <!-- 対向ラックと共通ピニオンによる左右の等ストロークを近似。かごは接触だけで支える。 -->
+  <equality>
+    <joint name="gripper_sync" joint1="gripper_left" joint2="gripper_right"
+           polycoef="0 1 0 0 0" solref="0.006 1" solimp="0.95 0.99 0.001"/>
+  </equality>
+
+  <actuator>
+    <position name="gripper_reach_cmd" joint="gripper_reach" kp="1800" kv="35"
+              ctrlrange="0 0.300" forcerange="-35 35"/>
+    <position name="gripper_lift_cmd" joint="gripper_lift" kp="9000" kv="60"
+              ctrlrange="0 0.035" forcerange="-50 50"/>
+    <!-- 左右各1本の複動シリンダ。0=開、1=閉。弁・配管を含む圧力応答を一次遅れで近似。
+         内径10 mm、ロッド径4 mm、供給200 kPa、実効係数0.70。 -->
+    <general name="gripper_left_cmd" joint="gripper_left" ctrlrange="0 1"
+             dyntype="filterexact" dynprm="0.025" gaintype="fixed" gainprm="20.23"
+             biastype="affine" biasprm="-9.24 0 0" forcerange="-9.24 10.99"/>
+    <general name="gripper_right_cmd" joint="gripper_right" ctrlrange="0 1"
+             dyntype="filterexact" dynprm="0.025" gaintype="fixed" gainprm="20.23"
+             biastype="affine" biasprm="-9.24 0 0" forcerange="-9.24 10.99"/>
+  </actuator>
+</mujoco>

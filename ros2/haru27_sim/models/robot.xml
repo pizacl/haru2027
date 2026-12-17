@@ -1,0 +1,91 @@
+<mujoco model="haru27_swerve">
+  <!-- 走行試験用。車体 10.6 kg + (操舵部 1.25 kg + 車輪 0.35 kg) × 4 = 17 kg。 -->
+  <default>
+    <default class="haru_steer">
+      <joint type="hinge" axis="0 0 1" armature="0.014" damping="0.10"/>
+      <geom type="cylinder" pos="0 0 0.058" size="0.035 0.007" mass="1.25"
+            rgba="0.56 0.62 0.68 1"/>
+      <position kp="27" kv="0.95" forcerange="-1.2 1.2"/>
+    </default>
+    <default class="haru_drive">
+      <!-- Rotor inertia 3.0e-5 kg m² reflected through the 6:1 reduction. -->
+      <joint type="hinge" axis="0 1 0" armature="0.00108"/>
+      <!-- 平床での微小な漂いを避け、転がり接触を同じ半径の球で近似する。
+           車輪の外観と慣性は幅25 mmの円柱。側面や段差の接触精度は対象外。 -->
+      <geom type="sphere" size="0.05" mass="0" rgba="0 0 0 0"
+            condim="4" friction="0.9 0.001 0.0001"
+            priority="1" solref="0.006 1" solimp="0.95 0.99 0.001"/>
+      <!-- drive.hpp limits the velocity target using measured speed and bus voltage.
+           At overspeed the target may exceed 130 rad/s to limit braking current. -->
+      <velocity kv="0.5" forcerange="-7.305212 7.305212"/>
+    </default>
+    <default class="haru_wheel">
+      <geom type="cylinder" zaxis="0 1 0" size="0.05 0.0125" mass="0.35"
+            rgba="0.09 0.10 0.12 1" contype="0" conaffinity="0"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <body name="base_link" pos="-3.112 0 0.16">
+      <freejoint name="base_free"/>
+      <geom name="chassis" type="box" size="0.32 0.30 0.045" mass="9" rgba="0.14 0.20 0.27 1"/>
+      <geom name="bumper_front" type="box" pos="0.31 0 -0.09" size="0.01 0.30 0.045"
+            mass="0.4" rgba="0.88 0.15 0.14 1"/>
+      <geom name="bumper_rear" type="box" pos="-0.31 0 -0.09" size="0.01 0.30 0.045" mass="0.4"/>
+      <geom name="bumper_left" type="box" pos="0 0.29 -0.09" size="0.30 0.01 0.045" mass="0.4"/>
+      <geom name="bumper_right" type="box" pos="0 -0.29 -0.09" size="0.30 0.01 0.045" mass="0.4"/>
+      <site name="front_marker" type="box" pos="0.285 0 0.046" size="0.02 0.23 0.001"
+            rgba="0.88 0.15 0.14 1"/>
+
+      <!-- 前方 +X、左 +Y。操舵軸の真下に接地点を置く。 -->
+      <body name="fl_module" pos="0.21 0.21 -0.11" childclass="haru_steer">
+        <joint name="fl_steer"/>
+        <geom/>
+        <body name="fl" childclass="haru_drive">
+          <joint name="fl_drive"/>
+          <geom name="fl_tire"/>
+          <geom class="haru_wheel"/>
+        </body>
+      </body>
+      <body name="fr_module" pos="0.21 -0.21 -0.11" childclass="haru_steer">
+        <joint name="fr_steer"/>
+        <geom/>
+        <body name="fr" childclass="haru_drive">
+          <joint name="fr_drive"/>
+          <geom name="fr_tire"/>
+          <geom class="haru_wheel"/>
+        </body>
+      </body>
+      <body name="rl_module" pos="-0.21 0.21 -0.11" childclass="haru_steer">
+        <joint name="rl_steer"/>
+        <geom/>
+        <body name="rl" childclass="haru_drive">
+          <joint name="rl_drive"/>
+          <geom name="rl_tire"/>
+          <geom class="haru_wheel"/>
+        </body>
+      </body>
+      <body name="rr_module" pos="-0.21 -0.21 -0.11" childclass="haru_steer">
+        <joint name="rr_steer"/>
+        <geom/>
+        <body name="rr" childclass="haru_drive">
+          <joint name="rr_drive"/>
+          <geom name="rr_tire"/>
+          <geom class="haru_wheel"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <!-- 連続舵角 [rad]、車輪角速度 [rad/s]。舵角ゼロのとき正転で前進。 -->
+  <actuator>
+    <position class="haru_steer" name="fl_steer_cmd" joint="fl_steer"/>
+    <velocity class="haru_drive" name="fl_drive_cmd" joint="fl_drive"/>
+    <position class="haru_steer" name="fr_steer_cmd" joint="fr_steer"/>
+    <velocity class="haru_drive" name="fr_drive_cmd" joint="fr_drive"/>
+    <position class="haru_steer" name="rl_steer_cmd" joint="rl_steer"/>
+    <velocity class="haru_drive" name="rl_drive_cmd" joint="rl_drive"/>
+    <position class="haru_steer" name="rr_steer_cmd" joint="rr_steer"/>
+    <velocity class="haru_drive" name="rr_drive_cmd" joint="rr_drive"/>
+  </actuator>
+</mujoco>

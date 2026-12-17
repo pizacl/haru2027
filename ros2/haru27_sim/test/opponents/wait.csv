@@ -1,0 +1,9 @@
+time_s,lane,state
+9,1,unknown
+9,2,unknown
+9,3,unknown
+9,4,occupied
+12,1,clear
+12,2,clear
+12,3,clear
+12,4,clear

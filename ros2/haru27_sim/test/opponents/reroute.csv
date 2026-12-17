@@ -1,0 +1,5 @@
+time_s,lane,state,x_m,vx_m_s
+9.75,4,track,2.9,-1.0
+10.4,4,occupied,,
+12.0,4,carrying,,
+16.0,4,clear,,

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d131b">
+  <title>HARU 27 | 競技モニター</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand"><svg viewBox="0 0 38 38" aria-hidden="true"><path fill="currentColor" d="M10 2h8l-5 13h10l5-13h8L23 36h-8l5-14H10L5 36H0L10 2Z"/><path fill="#dffdf5" d="M31 24h5l-4 12h-6z"/></svg>HARU<span>27</span></div>
+    <h1>競技モニター</h1>
+    <div class="top-state"><span class="state" id="link"><i></i><span>接続中</span></span><span id="hz"></span></div>
+    <div id="pad" class="pad"><svg viewBox="0 0 24 24"><path d="M7 5h10c3 0 4 4 5 11 .5 4-2 5-4 3l-3-3H9l-3 3c-2 2-5.5 1-4-4C3 8 4 5 7 5Z"/><path d="M5.5 10.5h5M8 8v5M15 12h.2M18 9h.2"/></svg><span>パッド未接続</span></div>
+    <button id="guide" class="quiet" title="操作ガイド"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.8 2.1c-1 .7-1.3 1.2-1.3 2.4M12 16.7v.1"/></svg><span>操作ガイド</span></button>
+  </header>
+  <main>
+    <section class="panel field">
+      <div class="title">
+        <h2>フィールド</h2>
+        <div class="pose">X <strong id="x">―</strong> m　Y <strong id="y">―</strong> m　θ <strong id="yaw">―</strong>°</div>
+      </div>
+      <div class="canvas-box">
+        <canvas id="map" aria-label="フィールド上の推定位置、走行軌跡、対象レーン"></canvas>
+        <div id="touch" hidden>
+          <div class="stick" id="move" aria-label="ドラッグで移動"><i></i><span>移動</span></div>
+          <div class="stick" id="turn" aria-label="左右にドラッグで旋回"><i></i><span>旋回</span></div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><b class="arrow"></b>推定位置</span><span><b class="line"></b>走行軌跡</span><span><b class="target"></b>対象レーン</span>
+      </div>
+    </section>
+    <section class="panel goals">
+      <div class="title"><h2>達成目標</h2><div class="time"><span>経過時間</span><strong id="time">―</strong> s</div></div>
+      <div class="objectives">
+        <div><span>キャンプ収納</span><div class="segments" id="camp-bar"></div><strong><span id="camp">―</span> / 4</strong></div>
+        <div><span>フロント設置</span><div class="segments" id="fronts-bar"></div><strong><span id="fronts">―</span> / 4</strong></div>
+        <div><span>全ヘッドから退出</span><span id="win">未達成</span></div>
+      </div>
+    </section>
+    <section class="panel tree">
+      <div class="title"><h2>行動ツリー <small>BT</small></h2><span id="task">接続待ち</span></div>
+      <div class="branch"><div id="stage">―</div><code id="node">―</code></div>
+      <ol id="steps"></ol>
+    </section>
+  </main>
+  <footer class="panel">
+    <div class="mode"><span>操作モード</span><strong id="mode" aria-live="polite">待機中</strong></div>
+    <div class="buttons">
+      <button id="manual" data-mode="1" disabled><b>A</b>手動</button>
+      <button id="auto" data-mode="2" disabled><b>Y</b>自動</button>
+      <button id="hold" data-mode="0" disabled><b>B</b>停止</button>
+    </div>
+    <div class="tips"><strong id="hint">シミュレータに接続中</strong><span id="subhint">操作ガイドからキー配置を確認できます</span></div>
+    <button id="joystick" class="quiet" hidden>画面操作</button>
+    <button id="claim" class="quiet" hidden>操作権を取得</button>
+    <button id="reset" class="quiet" disabled><svg viewBox="0 0 24 24"><path d="M3 5v6h6M3.5 11a9 9 0 1 1 2.4 7"/></svg>リセット</button>
+  </footer>
+</div>
+<dialog id="help">
+  <div><h2>操作ガイド</h2><button class="quiet close" aria-label="閉じる">×</button></div>
+  <p>ゲームパッドを接続し、ボタンを一度押して認識させます。手動では走行のみ操作できます。</p>
+  <table><thead><tr><th>操作</th><th>ゲームパッド</th><th>キーボード</th></tr></thead><tbody>
+    <tr><td>手動へ切替</td><td>A</td><td>M</td></tr>
+    <tr><td>自動へ切替</td><td>Y</td><td>P</td></tr>
+    <tr><td>手動走行を許可</td><td>LB 長押し</td><td>Shift 長押し</td></tr>
+    <tr><td>前後・左右</td><td>左スティック</td><td>W A S D</td></tr>
+    <tr><td>左旋回・右旋回</td><td>右スティック左右</td><td>Q / E</td></tr>
+    <tr><td>一時停止</td><td>B</td><td>Space</td></tr></tbody></table>
+  <p>自動へ戻すときはスティックとボタンを離してください。</p>
+  <p id="mode-guide">シミュレータでは手動走行の経路をたどって中断地点に戻り、競技を続けます。再開できない場合はリセットしてください。画面を離れたときや通信断で物理計算と時計が止まります。</p>
+  <button id="release">操作権を手放す</button>
+</dialog>
+<dialog id="confirm">
+  <h2>試合をリセットしますか？</h2>
+  <p>機体・競技物・スコアを初期状態に戻し、操作待ちになります。</p>
+  <div><button class="quiet close">キャンセル</button><button id="do-reset">リセットする</button></div>
+</dialog>
+<noscript>このモニターにはJavaScriptが必要です。</noscript>
+</body>
+</html>

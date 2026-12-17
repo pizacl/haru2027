@@ -1,0 +1,50 @@
+cmake_minimum_required(VERSION 3.16)
+project(haru27_navigation LANGUAGES CXX)
+
+find_package(ament_cmake REQUIRED)
+find_package(Eigen3 REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
+find_package(rclcpp REQUIRED)
+
+add_library(${PROJECT_NAME} INTERFACE)
+target_compile_features(${PROJECT_NAME} INTERFACE cxx_std_17)
+target_include_directories(${PROJECT_NAME} INTERFACE
+  "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+  "$<INSTALL_INTERFACE:include>")
+
+add_library(haru27_iekf SHARED src/planar_iekf.cpp)
+target_link_libraries(haru27_iekf PUBLIC ${PROJECT_NAME} PRIVATE Eigen3::Eigen)
+target_compile_options(haru27_iekf PRIVATE -Wall -Wextra -Wpedantic)
+
+add_executable(motion_node src/motion_node.cpp)
+target_link_libraries(motion_node ${PROJECT_NAME})
+target_compile_options(motion_node PRIVATE -Wall -Wextra -Wpedantic)
+ament_target_dependencies(motion_node geometry_msgs nav_msgs rclcpp)
+install(TARGETS motion_node DESTINATION lib/${PROJECT_NAME})
+
+if(BUILD_TESTING)
+  enable_testing()
+  add_executable(test_swerve test/test_swerve.cpp)
+  target_link_libraries(test_swerve PRIVATE ${PROJECT_NAME})
+  add_test(NAME swerve COMMAND test_swerve)
+  add_executable(test_odometry test/test_odometry.cpp)
+  target_link_libraries(test_odometry PRIVATE ${PROJECT_NAME})
+  add_test(NAME odometry COMMAND test_odometry)
+  add_executable(test_scan_matcher test/test_scan_matcher.cpp)
+  target_link_libraries(test_scan_matcher PRIVATE ${PROJECT_NAME})
+  add_test(NAME scan_matcher COMMAND test_scan_matcher)
+  add_executable(test_planar_iekf test/test_planar_iekf.cpp)
+  target_link_libraries(test_planar_iekf PRIVATE haru27_iekf)
+  add_test(NAME planar_iekf COMMAND test_planar_iekf)
+  add_executable(test_motion test/test_motion.cpp)
+  target_link_libraries(test_motion PRIVATE ${PROJECT_NAME})
+  add_test(NAME motion COMMAND test_motion)
+endif()
+
+install(DIRECTORY include/ DESTINATION include)
+install(TARGETS ${PROJECT_NAME} haru27_iekf EXPORT export_${PROJECT_NAME}
+  LIBRARY DESTINATION lib)
+ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
+ament_export_include_directories(include)
+ament_package()

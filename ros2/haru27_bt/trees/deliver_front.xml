@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<root BTCPP_format="4" main_tree_to_execute="DeliverFront">
+  <BehaviorTree ID="DeliverFront">
+    <!-- The caller selects one front and brings one supply to its pickup pose.
+         A regular Sequence resumes the RUNNING child. Lift credit is spent at
+         liftoff and must not be checked again during transport. -->
+    <Sequence>
+      <HasLiftCredit/>
+      <TrenchAvailable/>
+      <HoldingOwnSupply/>
+      <GraspFront/>
+      <LiftFront/>
+      <CarryToOpponentHead/>
+      <FrontFullyInsideOpponentHead/>
+      <ChassisStopped/>
+      <HoldingOwnSupply/>
+      <DropSupplyByGravity/>
+      <SupplyStored/>
+      <LowerFront/>
+      <FrontGrounded/>
+      <ReleaseFront/>
+      <RetreatFromHead/>
+    </Sequence>
+  </BehaviorTree>
+</root>

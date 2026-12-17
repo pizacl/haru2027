@@ -1,0 +1,4 @@
+time_s,lane,state
+19,4,occupied
+20,4,carrying
+23,4,home_head

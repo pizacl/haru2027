@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>haru27_bt</name>
+  <version>0.1.0</version>
+  <description>BehaviorTree.CPP task sequences for Haru 2027.</description>
+  <maintainer email="pizacl@users.noreply.github.com">pizacl</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>behaviortree_cpp</depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

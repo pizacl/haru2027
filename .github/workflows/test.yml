@@ -1,0 +1,29 @@
+name: ROS 2 and MuJoCo tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Build ROS 2 and MuJoCo
+        run: docker compose build match
+      - name: Verify autonomous match
+        shell: bash
+        run: |
+          docker compose run --rm -T match | tee match.log
+          grep '^POSSESSION ' match.log >> "$GITHUB_STEP_SUMMARY"
+      - name: Run regression tests
+        run: docker compose run --rm -T test
